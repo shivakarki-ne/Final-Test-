@@ -88,49 +88,119 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Project image lightbox: open from either the project photo or View Project.
+ 
+  // Project image lightbox with browser Back / Forward support.
   const modal = $("#projectModal");
   const modalImage = $("#modalImage");
   const modalTitle = $("#modalTitle");
   const modalType = $("#modalType");
   const modalClose = $(".modal-close", modal);
-  let lastFocusedElement = null;
 
-  closeModal = () => {
+  let lastFocusedElement = null;
+  const HISTORY_KEY = "projectImageModal";
+
+  const showModal = (data, trigger = null) => {
+    if (!modal || !modalImage || !modalTitle || !modalType) return;
+
+    if (trigger) lastFocusedElement = trigger;
+
+    modalImage.src = data.src;
+    modalImage.alt = data.alt || data.title;
+    modalTitle.textContent = data.title;
+    modalType.textContent = data.category;
+
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    modalClose?.focus({ preventScroll: true });
+  };
+
+  const hideModal = () => {
     if (!modal?.classList.contains("show")) return;
+
     modal.classList.remove("show");
     modal.setAttribute("aria-hidden", "true");
+
     if (modalImage) {
       modalImage.removeAttribute("src");
       modalImage.alt = "";
     }
-    lastFocusedElement?.focus();
+
+    lastFocusedElement?.focus({ preventScroll: true });
+  };
+
+  // Close popup using browser history when possible.
+  closeModal = () => {
+    if (!modal?.classList.contains("show")) return;
+
+    if (history.state?.[HISTORY_KEY]) {
+      history.back();
+    } else {
+      hideModal();
+    }
   };
 
   const openProjectImage = (card, trigger) => {
     const image = $(".work-image img", card);
     if (!image || !image.complete || !image.naturalWidth) return;
 
-    const title = $("h3", card)?.textContent?.trim() || "Project preview";
-    const category = $(".work-info > p", card)?.textContent?.trim() || "Portfolio project";
+    const data = {
+      src: image.currentSrc || image.src,
+      alt: image.alt || "Project preview",
+      title: $("h3", card)?.textContent?.trim() || "Project preview",
+      category: $(".work-info > p", card)?.textContent?.trim() || "Portfolio project"
+    };
 
     lastFocusedElement = trigger || document.activeElement;
-    modalImage.src = image.currentSrc || image.src;
-    modalImage.alt = image.alt || title;
-    modalTitle.textContent = title;
-    modalType.textContent = category;
-    modal.classList.add("show");
-    modal.setAttribute("aria-hidden", "false");
-    modalClose?.focus();
+
+    // If a popup is already open, update its current history entry.
+    if (modal?.classList.contains("show")) {
+      history.replaceState(
+        { ...history.state, [HISTORY_KEY]: data },
+        "",
+        location.href
+      );
+      showModal(data);
+      return;
+    }
+
+    // Create a separate browser history entry for the popup.
+    history.pushState(
+      { ...history.state, [HISTORY_KEY]: data },
+      "",
+      location.href
+    );
+
+    showModal(data);
   };
 
+  // Browser Back closes the popup; Forward can reopen it.
+  window.addEventListener("popstate", event => {
+    const modalData = event.state?.[HISTORY_KEY];
+
+    if (modalData) {
+      showModal(modalData);
+    } else {
+      hideModal();
+    }
+  });
+
+  // Make project images and View Project buttons clickable.
   $$(".work-card").forEach(card => {
     const photo = $(".work-image", card);
+
     if (photo) {
       photo.classList.add("zoomable-project");
       photo.setAttribute("role", "button");
       photo.setAttribute("tabindex", "0");
-      photo.setAttribute("aria-label", `View ${$("h3", card)?.textContent?.trim() || "project"} image`);
-      photo.addEventListener("click", () => openProjectImage(card, photo));
+      photo.setAttribute(
+        "aria-label",
+        `View ${$("h3", card)?.textContent?.trim() || "project"} image`
+      );
+
+      photo.addEventListener("click", () => {
+        openProjectImage(card, photo);
+      });
+
       photo.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
@@ -144,7 +214,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Close button and outside click.
   modalClose?.addEventListener("click", closeModal);
+
   modal?.addEventListener("click", event => {
     if (event.target === modal) closeModal();
   });
