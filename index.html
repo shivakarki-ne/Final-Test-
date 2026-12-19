@@ -261,11 +261,19 @@
   <div class="modal image-modal" id="projectModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle">
     <div class="modal-content image-modal-content">
       <button class="modal-close" type="button" aria-label="Close image preview">×</button>
-      <img id="modalImage" src="" alt="">
-      <div class="image-modal-caption">
-        <h2 id="modalTitle">Project</h2>
-        <p id="modalType"></p>
+      <div class="gallery-stage">
+        <button class="gallery-arrow gallery-prev" type="button" aria-label="Previous image">‹</button>
+        <img id="modalImage" src="" alt="">
+        <button class="gallery-arrow gallery-next" type="button" aria-label="Next image">›</button>
       </div>
+      <div class="image-modal-caption">
+        <div class="caption-copy">
+          <h2 id="modalTitle">Project</h2>
+          <p id="modalType"></p>
+        </div>
+        <span class="gallery-counter" id="galleryCounter" aria-live="polite">1 / 1</span>
+      </div>
+      <div class="gallery-thumbnails" id="galleryThumbnails" aria-label="Project images"></div>
     </div>
   </div>
 
