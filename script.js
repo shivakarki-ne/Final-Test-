@@ -4,10 +4,9 @@ const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector
 document.addEventListener("DOMContentLoaded", () => {
   // Loading screen
   const loader = $("#loader");
-  // Do not wait for every image or external resource before hiding the loader.
-  const hideLoader = () => loader?.classList.add("loaded");
-  window.setTimeout(hideLoader, 1200);
-  requestAnimationFrame(() => window.setTimeout(hideLoader, 450));
+  const hideLoader = () => setTimeout(() => loader?.classList.add("loaded"), 450);
+  if (document.readyState === "complete") hideLoader();
+  else window.addEventListener("load", hideLoader, { once: true });
 
   // Navigation and accessible mobile menu
   const nav = $(".navbar");
