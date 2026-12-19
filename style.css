@@ -380,3 +380,44 @@ a:focus-visible, button:focus-visible {
   .image-modal-caption { flex-direction: row; align-items: center; }
   .gallery-counter { font-size: 12px; }
 }
+
+
+/* Desktop gallery fit: keep the complete artwork visible without cropping or zooming. */
+@media (min-width: 601px) {
+  .image-modal { padding: 18px; place-items: center; }
+  .image-modal-content {
+    box-sizing: border-box;
+    width: min(1200px, 96vw);
+    max-width: 1200px;
+    height: auto;
+    max-height: calc(100dvh - 36px);
+    padding: 22px 26px 18px;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .image-modal-content .gallery-stage {
+    box-sizing: border-box;
+    width: 100%;
+    height: min(66dvh, 680px);
+    min-height: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .image-modal-content .gallery-stage > #modalImage {
+    display: block;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center;
+    flex: 0 1 auto;
+    margin: auto;
+  }
+  .image-modal-caption { flex: 0 0 auto; min-height: 44px; }
+  .gallery-thumbnails { flex: 0 0 auto; max-height: 78px; min-height: 0; }
+}
